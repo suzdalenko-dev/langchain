@@ -1,11 +1,491 @@
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LangChain</title>
+
+    <title>PlantOps AI - Document Upload</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #202b3c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            background: white;
+            border: 1px solid #e5e9f0;
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(20, 40, 70, 0.06);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            background: #eaf1ff;
+            color: #3569cf;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .header h1 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .header p {
+            color: #8a94a5;
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 0 0 9px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #8791a2;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd6e8;
+            background: #f8faff;
+            border-radius: 12px;
+            padding: 38px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: #4879d7;
+            background: #edf3ff;
+        }
+
+        .upload-icon {
+            font-size: 37px;
+            margin-bottom: 14px;
+        }
+
+        .drop-zone strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone p {
+            color: #8791a2;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .browse {
+            color: #3569cf;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .file-info {
+            display: none;
+            margin-top: 18px;
+            padding: 14px;
+            background: #f5f7fa;
+            border: 1px solid #e5e9f0;
+            border-radius: 9px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            font-size: 25px;
+        }
+
+        .file-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .file-size {
+            color: #8791a2;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .remove {
+            border: none;
+            background: transparent;
+            color: #dc5555;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .upload-button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #3569cf;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .upload-button:hover:not(:disabled) {
+            background: #2857b0;
+        }
+
+        .upload-button:disabled {
+            background: #bdc9dc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .status.success {
+            display: block;
+            background: #eaf8ef;
+            color: #267343;
+        }
+
+        .status.error {
+            display: block;
+            background: #fff0f0;
+            color: #b83c3c;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a0a9b7;
+            font-size: 11px;
+            margin-top: 28px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    
+
+    <main class="container">
+
+        <header class="header">
+            <div class="logo">✦</div>
+
+            <div>
+                <h1>PlantOps AI</h1>
+                <p>Document Intelligence</p>
+            </div>
+        </header>
+
+        <h2>Upload your document</h2>
+
+        <p class="description">
+            Select a PDF document from your computer.
+            The file will be uploaded to our server
+            for further processing.
+        </p>
+
+        <form id="uploadForm">
+
+            <div class="drop-zone" id="dropZone">
+
+                <div class="upload-icon">📄</div>
+
+                <strong>Drop your PDF here</strong>
+
+                <p>
+                    or <span class="browse">browse files</span>
+                </p>
+
+                <p style="margin-top: 12px;">
+                    PDF files · Maximum 15 MB
+                </p>
+
+            </div>
+
+            <input
+                type="file"
+                id="fileInput"
+                name="file"
+                accept=".pdf,application/pdf"
+            >
+
+            <div class="file-info" id="fileInfo">
+
+                <div class="file-icon">📕</div>
+
+                <div class="file-details">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+
+                <button
+                    type="button"
+                    class="remove"
+                    id="removeButton"
+                    title="Remove file"
+                >×</button>
+
+            </div>
+
+            <button
+                type="submit"
+                class="upload-button"
+                id="uploadButton"
+                disabled
+            >
+                Upload PDF
+            </button>
+
+        </form>
+
+        <div class="status" id="status"></div>
+
+        <footer class="footer">
+            PlantOps AI · Document Processing Platform
+        </footer>
+
+    </main>
+
+    <script>
+
+        const form = document.getElementById("uploadForm");
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+
+        const fileInfo = document.getElementById("fileInfo");
+        const fileName = document.getElementById("fileName");
+        const fileSize = document.getElementById("fileSize");
+
+        const uploadButton = document.getElementById("uploadButton");
+        const removeButton = document.getElementById("removeButton");
+        const status = document.getElementById("status");
+
+        const MAX_SIZE = 15 * 1024 * 1024;
+
+        let selectedFile = null;
+
+
+        // Format file size
+
+        function formatSize(bytes) {
+
+            return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+        }
+
+
+        // Display status message
+
+        function showStatus(message, type) {
+
+            status.textContent = message;
+            status.className = "status " + type;
+
+        }
+
+
+        // Select file
+
+        function selectFile(file) {
+
+            status.className = "status";
+            status.textContent = "";
+
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith(".pdf")) {
+
+                showStatus("Please select a PDF file.", "error");
+                return;
+
+            }
+
+            if (file.size > MAX_SIZE) {
+
+                showStatus("Maximum file size is 15 MB.", "error");
+                return;
+
+            }
+
+            selectedFile = file;
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatSize(file.size);
+
+            fileInfo.style.display = "flex";
+            uploadButton.disabled = false;
+
+        }
+
+
+        // Open file selector
+
+        dropZone.addEventListener("click", () => {
+            fileInput.click();
+        });
+
+
+        fileInput.addEventListener("change", () => {
+
+            selectFile(fileInput.files[0]);
+
+        });
+
+
+        // Drag and drop
+
+        dropZone.addEventListener("dragover", event => {
+
+            event.preventDefault();
+            dropZone.classList.add("dragover");
+
+        });
+
+
+        dropZone.addEventListener("dragleave", () => {
+
+            dropZone.classList.remove("dragover");
+
+        });
+
+
+        dropZone.addEventListener("drop", event => {
+
+            event.preventDefault();
+
+            dropZone.classList.remove("dragover");
+
+            selectFile(event.dataTransfer.files[0]);
+
+        });
+
+
+        // Remove selected file
+
+        removeButton.addEventListener("click", () => {
+
+            selectedFile = null;
+            fileInput.value = "";
+
+            fileInfo.style.display = "none";
+            uploadButton.disabled = true;
+
+            status.className = "status";
+            status.textContent = "";
+
+        });
+
+
+        // Upload PDF to Flask
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+
+            formData.append("file", selectedFile);
+
+            uploadButton.disabled = true;
+            uploadButton.textContent = "Uploading...";
+
+            try {
+
+                const response = await fetch("/api/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Upload failed.");
+                }
+
+                showStatus(
+                    "PDF uploaded successfully!\n" +
+                    "File: " + data.filename + "\n" +
+                    "Size: " + formatSize(data.size),
+                    "success"
+                );
+
+                selectedFile = null;
+                fileInput.value = "";
+                fileInfo.style.display = "none";
+
+            } catch (error) {
+
+                showStatus(error.message, "error");
+
+            } finally {
+
+                uploadButton.textContent = "Upload PDF";
+                uploadButton.disabled = !selectedFile;
+
+            }
+
+        });
+
+    </script>
+
 </body>
 </html>
